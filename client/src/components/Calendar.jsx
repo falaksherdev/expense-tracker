@@ -17,11 +17,7 @@ const MONTH_NAMES = [
 const DAY_LABELS = ["M", "T", "W", "T", "F", "S", "S"];
 
 function toISO(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
+  return date.toISOString().split("T")[0];
 }
 
 function getDaysInMonth(year, month) {
@@ -33,11 +29,14 @@ function getStartOffset(year, month) {
   return day === 0 ? 6 : day - 1;
 }
 
+// allowFuture is new: recurring rules need to start on a date that hasn't happened yet.
+// It defaults to false, so every existing use behaves exactly as before.
 export default function Calendar({
   startDate,
   endDate,
   onSelect,
   mode = "range",
+  allowFuture = false,
 }) {
   const today = new Date();
   const [viewYear, setViewYear] = useState(
@@ -67,7 +66,7 @@ export default function Calendar({
 
   const handleDayClick = (day) => {
     const clicked = toISO(new Date(viewYear, viewMonth, day));
-    if (clicked > todayISO) return; // future dates disabled
+    if (!allowFuture && clicked > todayISO) return; // future dates disabled
 
     if (!startDate || (startDate && endDate)) {
       // Naya range shuru karo
@@ -119,7 +118,7 @@ export default function Calendar({
           if (day === null) return <div key={`empty-${i}`} />;
 
           const iso = toISO(new Date(viewYear, viewMonth, day));
-          const isFuture = iso > todayISO;
+          const isFuture = !allowFuture && iso > todayISO;
           const isToday = iso === todayISO;
           const isStart = iso === startDate;
           const isEnd = iso === endDate;
@@ -142,8 +141,8 @@ export default function Calendar({
                 ${isFuture ? "text-dim/40 cursor-not-allowed" : "text-text hover:bg-border cursor-pointer"}
                 ${inRange ? "bg-gold/10 text-gold rounded-none" : ""}
                 ${isStart || isEnd ? "bg-gold text-ink font-semibold hover:bg-gold" : ""}
-        ${isStart && applyFlatRight ? "rounded-r-none" : ""}
-      ${isEnd && applyFlatLeft ? "rounded-l-none" : ""}
+                ${isStart && applyFlatRight ? "rounded-r-none" : ""}
+                ${isEnd && applyFlatLeft ? "rounded-l-none" : ""}
               `}
             >
               {day}
