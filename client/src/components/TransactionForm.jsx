@@ -6,7 +6,13 @@ import Calendar from "./Calendar";
 import CategoryDropdown from "./CategoryDropdown";
 import { useCurrency } from "../hooks/useCurrency";
 import { useLockBodyScroll } from "../hooks/useLockBodyScroll";
+const pad = (n) => String(n).padStart(2, "0");
 
+// Today on the phone's own calendar (not UTC)
+const todayLocal = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
 export default function TransactionForm({
   onClose,
   onSuccess,
@@ -47,7 +53,7 @@ export default function TransactionForm({
   const [date, setDate] = useState(
     existingTransaction?.date
       ? new Date(existingTransaction.date).toISOString().split("T")[0]
-      : new Date().toISOString().split("T")[0],
+      : todayLocal(),
   );
   const [showCalendar, setShowCalendar] = useState(false);
 
@@ -315,6 +321,7 @@ export default function TransactionForm({
                 day: "2-digit",
                 month: "short",
                 year: "numeric",
+                timeZone: "UTC",
               })}
             </button>
 

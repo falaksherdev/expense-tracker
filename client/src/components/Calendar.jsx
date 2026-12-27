@@ -16,8 +16,18 @@ const MONTH_NAMES = [
 ];
 const DAY_LABELS = ["M", "T", "W", "T", "F", "S", "S"];
 
+const pad = (n) => String(n).padStart(2, "0");
+
+// Date -> "YYYY-MM-DD" using the day on the phone's own calendar.
+// (toISOString() converts to UTC first, which moved every date back by one day.)
 function toISO(date) {
-  return date.toISOString().split("T")[0];
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+// "YYYY-MM-DD" -> a Date at midnight of that same day on the phone
+function fromISO(str) {
+  const [y, m, d] = str.split("-").map(Number);
+  return new Date(y, m - 1, d);
 }
 
 function getDaysInMonth(year, month) {
@@ -29,21 +39,18 @@ function getStartOffset(year, month) {
   return day === 0 ? 6 : day - 1;
 }
 
-// allowFuture is new: recurring rules need to start on a date that hasn't happened yet.
-// It defaults to false, so every existing use behaves exactly as before.
 export default function Calendar({
   startDate,
   endDate,
   onSelect,
   mode = "range",
-  allowFuture = false,
 }) {
   const today = new Date();
   const [viewYear, setViewYear] = useState(
-    startDate ? new Date(startDate).getFullYear() : today.getFullYear(),
+    startDate ? fromISO(startDate).getFullYear() : today.getFullYear(),
   );
   const [viewMonth, setViewMonth] = useState(
-    startDate ? new Date(startDate).getMonth() : today.getMonth(),
+    startDate ? fromISO(startDate).getMonth() : today.getMonth(),
   );
 
   const daysInMonth = getDaysInMonth(viewYear, viewMonth);
@@ -66,7 +73,7 @@ export default function Calendar({
 
   const handleDayClick = (day) => {
     const clicked = toISO(new Date(viewYear, viewMonth, day));
-    if (!allowFuture && clicked > todayISO) return; // future dates disabled
+    if (clicked > todayISO) return; // future dates disabled
 
     if (!startDate || (startDate && endDate)) {
       // Naya range shuru karo
@@ -118,7 +125,7 @@ export default function Calendar({
           if (day === null) return <div key={`empty-${i}`} />;
 
           const iso = toISO(new Date(viewYear, viewMonth, day));
-          const isFuture = !allowFuture && iso > todayISO;
+          const isFuture = iso > todayISO;
           const isToday = iso === todayISO;
           const isStart = iso === startDate;
           const isEnd = iso === endDate;

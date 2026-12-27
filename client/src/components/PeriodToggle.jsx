@@ -11,7 +11,9 @@ const PERIODS = [
 ];
 
 const POPUP_WIDTH = 320;
-
+const pad = (n) => String(n).padStart(2, "0");
+const toLocalISO = (d) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export default function PeriodToggle({
   period,
   onChange,
@@ -55,6 +57,7 @@ export default function PeriodToggle({
     return new Date(dateStr).toLocaleDateString("en-PK", {
       day: "2-digit",
       month: "short",
+      timeZone: "UTC",
     });
   };
 
@@ -144,8 +147,8 @@ export default function PeriodToggle({
                     const start = new Date();
                     start.setDate(end.getDate() - preset.days);
                     setDraftRange({
-                      startDate: start.toISOString().split("T")[0],
-                      endDate: end.toISOString().split("T")[0],
+                      startDate: toLocalISO(start),
+                      endDate: toLocalISO(end),
                     });
                   }}
                   className="text-[11px] px-2.5 py-1 rounded-full border border-border text-muted
