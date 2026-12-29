@@ -248,9 +248,53 @@ const exportTransactions = async (req, res) => {
   }
 };
 
+// @route   GET /api/transactions/overview?startDate=2026-09-01&endDate=2026-09-30
+// Per-day income and sent-out totals (for the net balance bars),
+// plus expense totals by category (for the pie chart).
+const overviewTransactions = async (req, res) => {
+  try {
+    if (!req.query.startDate || !req.query.endDate) {
+      throw badRequest("Choose a start and an end date");
+    }
+    const filter = buildFilter(req.user._id, {
+      startDate: req.query.startDate,
+      endDate: req.query.endDate,
+    });
+
+    const [days, categories] = await Promise.all([
+      Transaction.aggregate([
+        { $match: filter },
+        {
+          $group: {
+            _id: { $dateToString: { format: "%Y-%m-%d", date: "$date" } },
+            income: {
+              $sum: { $cond: [{ $eq: ["$type", "income"] }, "$amount", 0] },
+            },
+            outgoing: {
+              $sum: { $cond: [{ $ne: ["$type", "income"] }, "$amount", 0] },
+            },
+          },
+        },
+        { $sort: { _id: 1 } },
+        { $project: { _id: 0, date: "$_id", income: 1, outgoing: 1 } },
+      ]),
+      Transaction.aggregate([
+        { $match: { ...filter, type: "expense" } },
+        { $group: { _id: "$category", value: { $sum: "$amount" } } },
+        { $sort: { value: -1 } },
+        { $project: { _id: 0, name: "$_id", value: 1 } },
+      ]),
+    ]);
+
+    res.status(200).json({ days, categories });
+  } catch (error) {
+    sendError(res, error);
+  }
+};
 module.exports = {
   buildFilter,
   searchTransactions,
   groupedTransactions,
   exportTransactions,
+  overviewTransactions,
 };
