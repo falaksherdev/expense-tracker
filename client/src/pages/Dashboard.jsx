@@ -516,7 +516,7 @@ export default function Dashboard() {
                       negativeBalance ? "text-rust" : "text-text"
                     }`}
                   >
-                    {negativeBalance ? "−" : ""}
+                    {/* {negativeBalance ? "−" : ""} */}
                     {fmtWithSymbol(summary.balance)}
                   </div>
                   <div className="text-dim text-xs mt-2">
