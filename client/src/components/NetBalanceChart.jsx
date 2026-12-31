@@ -84,7 +84,9 @@ export default function NetBalanceChart({ period, startDate, endDate, days }) {
             <div
               className={`font-serif text-lg leading-tight ${totalNet < 0 ? "text-rust" : "text-sage"}`}
             >
-              {totalNet < 0 ? "−" : "+"} {fmtWithSymbol(totalNet)}
+              {/* {totalNet < 0 ? "−" : "+"} */}
+
+              {fmtWithSymbol(totalNet)}
             </div>
             <div className="text-dim text-xs">in this period</div>
           </div>
